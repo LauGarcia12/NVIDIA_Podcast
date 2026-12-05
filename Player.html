@@ -6,30 +6,31 @@
 <style>
   :root {
     --nvidia-green: #76b900;
-    --nvidia-green-glow: rgba(118, 185, 0, 0.35);
-    --bg-deep: #0a0a0a;
-    --border: #232323;
-    --text-dim: #8a8a8a;
+    --nvidia-green-glow: rgba(118, 185, 0, 0.30);
+    --nvidia-black: #1a1a1a;
+    --bg-deep: #ffffff;
+    --border: #e3e3e3;
+    --text-dim: #6b6b6b;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     padding: 0;
-    background: radial-gradient(circle at 50% 0%, #1a1f14 0%, var(--bg-deep) 60%);
+    background: radial-gradient(circle at 50% 0%, #f1f8e3 0%, var(--bg-deep) 60%);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: #ffffff;
+    color: var(--nvidia-black);
     overflow: hidden;
   }
   .carousel-container {
     max-width: 460px;
     margin: 0 auto;
-    background: linear-gradient(160deg, #141414 0%, #0c0c0c 100%);
+    background: linear-gradient(160deg, #ffffff 0%, #f7f7f7 100%);
     padding: 28px 24px;
     box-sizing: border-box;
     position: relative;
     border-radius: 18px;
     border: 1px solid var(--border);
-    box-shadow: 0 0 0 1px rgba(118, 185, 0, 0.05), 0 20px 40px -20px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 0 0 1px rgba(118, 185, 0, 0.12), 0 20px 40px -20px rgba(0, 0, 0, 0.25);
   }
   .carousel-container::before {
     content: "";
@@ -52,16 +53,15 @@
     width: 30px;
     height: 30px;
     color: var(--nvidia-green);
-    filter: drop-shadow(0 0 6px var(--nvidia-green-glow));
+    filter: drop-shadow(0 0 4px var(--nvidia-green-glow));
   }
   .header h2 {
     margin: 0;
     font-size: 1.05rem;
     font-weight: 700;
-    color: var(--nvidia-green);
+    color: #5b8f00;
     text-transform: uppercase;
     letter-spacing: 2px;
-    text-shadow: 0 0 12px var(--nvidia-green-glow);
   }
   .header p {
     margin: 0;
@@ -74,7 +74,7 @@
     font-weight: 600;
     text-align: center;
     margin-bottom: 16px;
-    color: #ffffff;
+    color: var(--nvidia-black);
     min-height: 24px;
     transition: opacity 0.25s ease;
   }
@@ -112,7 +112,7 @@
 
   /* Player Interface Controls */
   .player-interface {
-    background: #0d0d0d;
+    background: #f4f4f4;
     border-radius: 14px;
     padding: 18px;
     border: 1px solid var(--border);
@@ -120,12 +120,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
   }
   .player-interface audio {
     width: 100%;
     accent-color: var(--nvidia-green);
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   /* Bottom Slider Navigation */
@@ -137,7 +137,7 @@
     padding-top: 16px;
   }
   .nav-btn {
-    background: #1a1a1a;
+    background: #ffffff;
     color: var(--nvidia-green);
     border: 1px solid var(--nvidia-green);
     border-radius: 50%;
@@ -152,7 +152,7 @@
   }
   .nav-btn:hover {
     background: var(--nvidia-green);
-    color: #0d0d0d;
+    color: #000000;
     box-shadow: 0 0 14px var(--nvidia-green-glow);
     transform: scale(1.05);
   }
@@ -164,7 +164,7 @@
   .dot {
     width: 8px;
     height: 8px;
-    background: #333333;
+    background: #cfcfcf;
     border-radius: 50%;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -173,7 +173,7 @@
     width: 22px;
     border-radius: 4px;
     background: var(--nvidia-green);
-    box-shadow: 0 0 10px var(--nvidia-green-glow);
+    box-shadow: 0 0 8px var(--nvidia-green-glow);
   }
 </style>
 </head>
