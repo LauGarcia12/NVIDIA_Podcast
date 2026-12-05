@@ -17,8 +17,8 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    padding: 0;
-    background: radial-gradient(circle at 50% 0%, #f1f8e3 0%, var(--bg-deep) 60%);
+    padding: 14px;
+    background: transparent;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     color: var(--nvidia-black);
     overflow: hidden;
@@ -26,22 +26,21 @@
   .carousel-container {
     max-width: 460px;
     margin: 0 auto;
-    background: linear-gradient(160deg, #ffffff 0%, #f7f7f7 100%);
-    padding: 28px 24px;
+    background: #ffffff;
+    padding: 30px 24px 24px;
     box-sizing: border-box;
     position: relative;
     border-radius: 18px;
-    border: 1px solid var(--border);
-    box-shadow: 0 0 0 1px rgba(118, 185, 0, 0.12), 0 20px 40px -20px rgba(0, 0, 0, 0.25);
+    border: 1px solid #d4d4d4;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
   }
   .carousel-container::before {
     content: "";
     position: absolute;
-    top: 0; left: 12%; right: 12%;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, transparent, var(--nvidia-green), transparent);
-    opacity: 0.7;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: var(--nvidia-green);
   }
   .header {
     text-align: center;
@@ -114,21 +113,45 @@
 
   /* Player Interface Controls */
   .player-interface {
-    background: #f4f4f4;
+    background: #f3f9e6;
     border-radius: 14px;
-    padding: 18px;
-    border: 1px solid var(--border);
+    padding: 16px 18px;
+    border: 1px solid #d9eab0;
     margin-bottom: 22px;
     display: flex;
     flex-direction: column;
     align-items: center;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
   }
-  .player-interface audio {
-    width: 100%;
-    accent-color: var(--nvidia-green);
-    color-scheme: light;
+  .player-interface audio { display: none; }
+  .ctl { display: flex; align-items: center; gap: 12px; width: 100%; }
+  .play-btn {
+    flex: none; width: 48px; height: 48px; border-radius: 50%;
+    background: var(--nvidia-green); color: #000; border: 0; cursor: pointer;
+    display: grid; place-items: center;
+    box-shadow: 0 4px 12px var(--nvidia-green-glow);
+    transition: transform .15s ease, background .15s ease;
   }
+  .play-btn:hover { transform: scale(1.06); background: #86d100; }
+  .play-btn svg { width: 22px; height: 22px; }
+  .seek-wrap { flex: 1; min-width: 0; }
+  .seek {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px; margin: 0;
+    border-radius: 6px; cursor: pointer; outline-offset: 6px;
+    background: linear-gradient(90deg, var(--nvidia-green) var(--pct, 0%), #cfd8bd var(--pct, 0%));
+  }
+  .seek::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--nvidia-green); box-shadow: 0 1px 4px rgba(0,0,0,.3);
+  }
+  .seek::-moz-range-thumb {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--nvidia-green);
+  }
+  .times { display: flex; justify-content: space-between; margin-top: 6px; font-size: .72rem; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .mute-btn { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent; color: var(--nvidia-black); cursor: pointer; display: grid; place-items: center; }
+  .mute-btn:hover { background: rgba(118,185,0,.2); }
+  .mute-btn svg { width: 20px; height: 20px; }
 
   /* Bottom Slider Navigation */
   .controls {
@@ -200,9 +223,17 @@
 <span></span><span></span><span></span><span></span><span></span>
 </div>
 
-    <!-- Central Audio Player (native browser controls) -->
+    <!-- Central Audio Player (custom controls) -->
 <div class="player-interface">
-<audio id="audio-player" controls preload="metadata"></audio>
+<audio id="audio-player" preload="metadata"></audio>
+<div class="ctl">
+<button class="play-btn" id="play-btn" aria-label="Play"><svg id="play-icon" viewBox="0 0 24 24" fill="currentColor"></svg></button>
+<div class="seek-wrap">
+<input class="seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+<div class="times"><span id="t-cur">0:00</span><span id="t-dur">0:00</span></div>
+</div>
+<button class="mute-btn" id="mute-btn" aria-label="Mute"><svg id="mute-icon" viewBox="0 0 24 24" fill="currentColor"></svg></button>
+</div>
 </div>
 
     <!-- Carousel Nav controls -->
@@ -243,8 +274,8 @@
       }
     ];
 
-    function loadTrack(index) {
-      const wasPlaying = !audio.paused && !audio.ended;
+    function loadTrack(index, forcePlay) {
+      const wasPlaying = forcePlay || !audio.paused;
       currentIdx = index;
       const track = tracks[index];
 
@@ -267,6 +298,49 @@
         audio.play().catch(e => console.log("Play failed: ", e));
       }
     }
+
+    // ---- Custom controls ----
+    const ICON = {
+      play:  '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/>',
+      pause: '<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>',
+      vol:   '<path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      mute:  '<path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4Z"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+    };
+    const playBtn = document.getElementById('play-btn');
+    const playIcon = document.getElementById('play-icon');
+    const seek = document.getElementById('seek');
+    const muteBtn = document.getElementById('mute-btn');
+    const muteIcon = document.getElementById('mute-icon');
+    const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+    function syncPlay() {
+      const p = !audio.paused;
+      playIcon.innerHTML = p ? ICON.pause : ICON.play;
+      playBtn.setAttribute('aria-label', p ? 'Pause' : 'Play');
+    }
+    function syncTime() {
+      const d = audio.duration || 0, t = audio.currentTime || 0;
+      if (!seeking) seek.value = d ? (t / d) * 1000 : 0;
+      seek.style.setProperty('--pct', (seek.value / 10) + '%');
+      document.getElementById('t-cur').textContent = fmt(t);
+      document.getElementById('t-dur').textContent = fmt(d);
+    }
+    let seeking = false;
+    playBtn.addEventListener('click', () => { audio.paused ? audio.play().catch(() => {}) : audio.pause(); });
+    seek.addEventListener('input', () => {
+      seeking = true;
+      seek.style.setProperty('--pct', (seek.value / 10) + '%');
+      if (audio.duration) audio.currentTime = (seek.value / 1000) * audio.duration;
+    });
+    seek.addEventListener('change', () => { seeking = false; });
+    muteBtn.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      muteIcon.innerHTML = audio.muted ? ICON.mute : ICON.vol;
+      muteBtn.setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute');
+    });
+    ['timeupdate', 'loadedmetadata', 'durationchange'].forEach(e => audio.addEventListener(e, syncTime));
+    ['play', 'pause', 'ended'].forEach(e => audio.addEventListener(e, syncPlay));
+    audio.addEventListener('ended', () => loadTrack((currentIdx + 1) % tracks.length, true));
+    muteIcon.innerHTML = ICON.vol; syncPlay();
 
     // Equalizer only animates while audio is actually playing
     audio.addEventListener('play', () => equalizer.classList.add('playing'));
